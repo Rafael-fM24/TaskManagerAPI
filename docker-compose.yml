@@ -27,7 +27,6 @@ services:
         condition: service_healthy
     environment:
       Jwt__Key: ${JWTKEY}
-      ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=TaskManager;User=root;Password=${MYSQL_ROOT_PASSWORD}"
 
 volumes:

@@ -1,0 +1,8 @@
+services:
+  mysql:
+    ports:
+      - "3307:3306"
+
+  webapi:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development

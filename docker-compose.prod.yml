@@ -1,0 +1,4 @@
+services:
+  webapi:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production

@@ -1,10 +1,13 @@
 ﻿<Solution>
   <Folder Name="/Solution Items/">
+    <File Path="docker-compose.override.yml" />
+    <File Path="docker-compose.prod.yml" />
     <File Path="docker-compose.yml" />
     <File Path="Dockerfile" />
     <File Path=".dockerignore" />
     <File Path="README.md" />
     <File Path=".gitignore" />
+    <File Path=".env.example" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Application/Application.csproj" />
