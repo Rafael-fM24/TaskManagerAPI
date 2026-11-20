@@ -78,10 +78,9 @@ public class UserTests
         // Arrange
         var userName = "NewUser";
         var originalEmail = _user.Email;
-        
-        // Act
-        _user.Update(userName, _user.Username);
-        
+
+        _user.Update(userName, originalEmail);
+
         // Assert
         Assert.Equal(userName, _user.Username);
         Assert.Equal(originalEmail, _user.Email);
