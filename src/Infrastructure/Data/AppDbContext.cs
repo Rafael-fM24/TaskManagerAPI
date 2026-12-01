@@ -16,6 +16,18 @@ public class AppDbContext : DbContext
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<User>(builder =>
+        {
+            builder.HasKey(u => u.Id);
+
+            builder.Property(u => u.Email)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            builder.HasIndex(u => u.Email)
+                .IsUnique();
+        });
+        
         modelBuilder.Entity<TaskItem>(builder =>
         {
             builder.HasKey(t => t.Id);
