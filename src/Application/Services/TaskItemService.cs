@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Application.DTOs.TaskItem;
 using Application.DTOs.TaskNote;
 using Application.Interfaces.Repositories;
@@ -37,12 +38,24 @@ public class TaskItemService : ITaskItemService
 
     public async Task<IReadOnlyList<TaskItemDTO>> GetAllTasksAsync(int pageNumber, int pageQuantity)
     {
-         var taskItems = await _taskItemRepository.GetByUserIdAsync(UserId, pageNumber, pageQuantity);
+        if (pageNumber < 0)
+            throw new ValidationException("Page number cannot be negative.");
+
+        if (pageQuantity <= 0 || pageQuantity > 100)
+            throw new ValidationException("Page quantity must be between 1 and 100.");
+        
+         var taskItems = await _taskItemRepository.GetByUserIdAsync(
+             UserId, 
+             pageNumber, 
+             pageQuantity);
 
         return _mapper.Map<IReadOnlyList<TaskItemDTO>>(taskItems);
     }
 
-    public async Task<IReadOnlyList<TaskNoteDTO>> GetNotesAsync(Guid taskItemId, int pageNumber, int pageQuantity)
+    public async Task<IReadOnlyList<TaskNoteDTO>> GetNotesAsync(
+        Guid taskItemId, 
+        int pageNumber, 
+        int pageQuantity)
     {
         var notes = await _taskItemRepository.GetNotesAsync(
             taskItemId,
