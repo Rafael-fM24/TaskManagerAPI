@@ -1,3 +1,5 @@
+using Domain.Exceptions;
+
 namespace Domain.Entities;
 
 public class User
@@ -16,29 +18,53 @@ public class User
 
     public User(string username, string email, string passwordHash)
     {
+        ValidateUsername(username);
+        ValidateEmail(email);
+        ValidatePasswordHash(passwordHash);
+        
         Id = Guid.NewGuid();
-        Username = username;
-        Email = email;
+        Username = username.Trim();
+        Email = email.Trim();
         PasswordHash = passwordHash;
     }
 
     public void Update(string username, string email)
     {
-        if (string.IsNullOrWhiteSpace(username))
-            throw new ArgumentException("O nome é obrigatório.");
+        ValidateUsername(username);
+        ValidateEmail(email);
 
-        if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("O e-mail é obrigatório.");
-
-        Username = username;
-        Email = email;
+        Username = username.Trim();
+        Email = email.Trim();
     }
     
     public void ChangePassword(string passwordHash)
     {
-        if (string.IsNullOrWhiteSpace(passwordHash))
-            throw new ArgumentException("Hash da senha inválido.");
+        ValidatePasswordHash(passwordHash);
 
         PasswordHash = passwordHash;
+    }
+    
+    private static void ValidateUsername(string username)
+    {
+        if (string.IsNullOrWhiteSpace(username))
+            throw new DomainException("Username is required.");
+
+        if (username.Length > 50)
+            throw new DomainException("Username cannot exceed 50 characters.");
+    }
+
+    private static void ValidateEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new DomainException("Email is required.");
+
+        if (email.Length > 254)
+            throw new DomainException("Email cannot exceed 254 characters.");
+    }
+
+    private static void ValidatePasswordHash(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            throw new DomainException("Password hash is required.");
     }
 }

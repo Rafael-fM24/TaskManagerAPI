@@ -29,24 +29,21 @@ public class TaskItem
     {
     }
     
-    private static void ValidatePriority(PriorityLevel priority)
-    {
-        if (!Enum.IsDefined(priority))
-            throw new DomainException("Prioridade inválida.");
-    }
-    
     public TaskItem(Guid userId,
         string title, 
         string description, 
         DateTime? dueDate, 
         PriorityLevel priority)
     {
+        ValidateUserId(userId);
+        ValidateTitle(title);
+        ValidateDescription(description);
         ValidatePriority(priority);
         
         Id = Guid.NewGuid();
         UserId = userId;
-        Title = title;
-        Description = description;
+        Title = title.Trim();
+        Description = description?.Trim() ?? string.Empty;
         Created = DateTime.UtcNow;
         DueDate = dueDate?.Date;
         Status = Status.Pending;
@@ -59,10 +56,12 @@ public class TaskItem
         DateTime? dueDate,
         PriorityLevel priority)
     {
+        ValidateTitle(title);
+        ValidateDescription(description);
         ValidatePriority(priority);
         
-        Title = title;
-        Description = description;
+        Title = title.Trim();
+        Description = description?.Trim() ?? string.Empty;
         DueDate = dueDate?.Date;
         Priority = priority;
     }
@@ -138,5 +137,32 @@ public class TaskItem
             throw new NotFoundException("TaskNote not found.");
 
         return note;
+    }
+    
+    private static void ValidateUserId(Guid userId)
+    {
+        if (userId == Guid.Empty)
+            throw new DomainException("Invalid user ID.");
+    }
+
+    private static void ValidateTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new DomainException("The title is required.");
+
+        if (title.Length > 100)
+            throw new DomainException("The title cannot exceed 100 characters.");
+    }
+
+    private static void ValidateDescription(string description)
+    {
+        if (description?.Length > 500)
+            throw new DomainException("The description cannot exceed 500 characters.");
+    }
+    
+    private static void ValidatePriority(PriorityLevel priority)
+    {
+        if (!Enum.IsDefined(priority))
+            throw new DomainException("Invalid priority.");
     }
 }

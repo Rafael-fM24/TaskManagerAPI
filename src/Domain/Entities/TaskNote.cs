@@ -11,12 +11,6 @@ public class TaskNote
     private TaskNote()
     {
     }
-    
-    private static void ValidateNote(string note)
-    {
-        if (string.IsNullOrWhiteSpace(note))
-            throw new DomainException("A nota não pode ser vazia.");
-    }
 
     internal TaskNote(string note)
     {
@@ -43,5 +37,12 @@ public class TaskNote
         Done = false;
     }
     
-    
+    private static void ValidateNote(string note)
+    {
+        if (string.IsNullOrWhiteSpace(note))
+            throw new DomainException("The note cannot be empty.");
+        
+        if (note.Length > 500)
+            throw new DomainException("The note cannot exceed 500 characters.");
+    }
 }
