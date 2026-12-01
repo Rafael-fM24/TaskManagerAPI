@@ -1,4 +1,5 @@
 using Application.DTOs.User;
+using Application.Exceptions;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using AutoMapper;
@@ -27,7 +28,7 @@ public class UserService : IUserService
         var userExists = await _userRepository.GetByEmailAsync(dto.Email);
 
         if (userExists != null)
-            throw new Exception("User already exists");
+            throw new ConflictException("User already exists");
 
         var passwordHash = _passwordHasher.Hash(dto.Password);
 
