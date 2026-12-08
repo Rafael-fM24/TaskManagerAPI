@@ -23,100 +23,143 @@ public class TaskItemController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetMyTasks(int pageNumber, int pageQuantity)
+    public async Task<IActionResult> GetMyTasks(
+        int pageNumber, 
+        int pageQuantity,
+        CancellationToken cancellationToken)
     {
-        var tasks = await _taskItemService.GetAllTasksAsync(pageNumber, pageQuantity);
+        var tasks = await _taskItemService.GetAllTasksAsync(
+            pageNumber, 
+            pageQuantity, 
+            cancellationToken);
         
         return Ok(tasks);
     }
 
     [HttpPost]
-    public async Task<IActionResult> Post(CreateTaskItemDTO dto)
+    public async Task<IActionResult> Post(CreateTaskItemDTO dto, CancellationToken cancellationToken)
     {
-        await _taskItemService.CreateAsync(dto);
+        await _taskItemService.CreateAsync(dto, cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<IActionResult> Put(Guid id, UpdateTaskItemDTO dto)
+    public async Task<IActionResult> Put(
+        Guid id, 
+        UpdateTaskItemDTO dto, 
+        CancellationToken cancellationToken)
     {
-        await _taskItemService.UpdateAsync(id, dto);
+        await _taskItemService.UpdateAsync(id, dto, cancellationToken);
 
         return NoContent();
     }
     
     [HttpPatch("{id:guid}/in-progress")]
-    public async Task<IActionResult> InProgress(Guid id)
+    public async Task<IActionResult> InProgress(Guid id, CancellationToken cancellationToken)
     {
-        await _taskItemService.InProgressAsync(id);
+        await _taskItemService.InProgressAsync(id, cancellationToken);
 
         return NoContent();
     }
     
     [HttpPatch("{id:guid}/complete")]
-    public async Task<IActionResult> Complete(Guid id)
+    public async Task<IActionResult> Complete(Guid id, CancellationToken cancellationToken)
     {
-        await _taskItemService.CompletedAsync(id);
+        await _taskItemService.CompletedAsync(id, cancellationToken);
 
         return NoContent();
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id)
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _taskItemService.DeleteAsync(id);
+        await _taskItemService.DeleteAsync(id, cancellationToken);
 
         return NoContent();
     }
     
     [HttpGet("{taskItemId:guid}/notes")]
-    public async Task<IActionResult> GetNotes(Guid taskItemId, int pageNumber, int pageQuantity)
+    public async Task<IActionResult> GetNotes(
+        Guid taskItemId, 
+        int pageNumber, 
+        int pageQuantity,
+        CancellationToken cancellationToken)
     {
         var notes = await _taskItemService.GetNotesAsync(
             taskItemId,
             pageNumber,
-            pageQuantity);
+            pageQuantity,
+            cancellationToken);
 
         return Ok(notes);
     }
 
     [HttpPost("{taskItemId:guid}/notes")]
-    public async Task<IActionResult> CreateNote(Guid taskItemId, CreateTaskNoteDTO dto)
+    public async Task<IActionResult> CreateNote(
+        Guid taskItemId, 
+        CreateTaskNoteDTO dto, 
+        CancellationToken cancellationToken)
     {
-        await _taskNoteService.CreateAsync(taskItemId, dto);
+        await _taskNoteService.CreateAsync(taskItemId, dto, cancellationToken);
         
         return StatusCode(StatusCodes.Status201Created);
     }
     
     [HttpPut("{taskItemId:guid}/notes/{id:int}")]
-     public async Task<IActionResult> UpdateNote(Guid taskItemId, int id, UpdateTaskNoteDTO dto)
+     public async Task<IActionResult> UpdateNote(
+         Guid taskItemId, 
+         int id, 
+         UpdateTaskNoteDTO dto,
+         CancellationToken cancellationToken)
      {
-         await _taskNoteService.UpdateAsync(taskItemId, id, dto);
+         await _taskNoteService.UpdateAsync(
+             taskItemId, 
+             id, 
+             dto,
+             cancellationToken);
 
          return NoContent();
      }
      
     [HttpPatch("{taskItemId:guid}/notes/{id:int}/mark-as-done")]
-     public async Task<IActionResult> MarkAsDone(Guid taskItemId, int id)
+     public async Task<IActionResult> MarkAsDone(
+         Guid taskItemId, 
+         int id,
+         CancellationToken cancellationToken)
      {
-         await _taskNoteService.MarkAsDoneAsync(taskItemId, id);
+         await _taskNoteService.MarkAsDoneAsync(
+             taskItemId, 
+             id,
+             cancellationToken);
          
          return NoContent();
      }
      
      [HttpPatch("{taskItemId:guid}/notes/{id:int}/mark-as-undone")]
-     public async Task<IActionResult> MarkAsUndone(Guid taskItemId, int id)
+     public async Task<IActionResult> MarkAsUndone(
+         Guid taskItemId, 
+         int id,
+         CancellationToken cancellationToken)
      {
-         await _taskNoteService.MarkAsUndoneAsync(taskItemId, id);
+         await _taskNoteService.MarkAsUndoneAsync(
+             taskItemId, 
+             id,
+             cancellationToken);
          
          return NoContent();
      }
      
      [HttpDelete("{taskItemId:guid}/notes/{id:int}")]
-     public async Task<IActionResult> DeleteNote(Guid taskItemId, int id)
+     public async Task<IActionResult> DeleteNote(
+         Guid taskItemId, 
+         int id,
+         CancellationToken cancellationToken)
      {
-         await _taskNoteService.DeleteAsync(taskItemId, id);
+         await _taskNoteService.DeleteAsync(
+             taskItemId, 
+             id,
+             cancellationToken);
          
          return NoContent();
      }

@@ -14,33 +14,38 @@ public class TaskItemRepository : ITaskItemRepository
         _context = context;
     }
 
-    public async Task<TaskItem?> GetByIdAsync(Guid id, Guid userId)
+    public async Task<TaskItem?> GetByIdAsync(
+        Guid id, 
+        Guid userId,
+        CancellationToken cancellationToken)
     {
         return await _context.TaskItems
             .Include(t => t.Notes)
             .FirstOrDefaultAsync(t => 
                 t.Id == id &&
-                t.UserId == userId);
+                t.UserId == userId, cancellationToken);
     }
 
     public async Task<IReadOnlyList<TaskItem>> GetByUserIdAsync(
         Guid userId, 
         int pageNumber, 
-        int pageQuantity)
+        int pageQuantity,
+        CancellationToken cancellationToken)
     {
         return await _context.TaskItems
             .Where(t => t.UserId == userId)
             .OrderBy(t => t.Created)
             .Skip(pageNumber * pageQuantity)
             .Take(pageQuantity)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<TaskNote>> GetNotesAsync(
         Guid taskItemId,
         Guid userId, 
         int pageNumber, 
-        int pageQuantity)
+        int pageQuantity,
+        CancellationToken cancellationToken)
     {
         return await _context.TaskNotes
             .Where(n =>
@@ -51,7 +56,7 @@ public class TaskItemRepository : ITaskItemRepository
             .OrderBy(n => n.Id)
             .Skip(pageNumber * pageQuantity)
             .Take(pageQuantity)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
     public void Add(TaskItem taskItem)
@@ -65,8 +70,8 @@ public class TaskItemRepository : ITaskItemRepository
         _context.TaskItems.Remove(taskItem);
     }
 
-    public async Task SaveAsync()
+    public async Task SaveAsync(CancellationToken cancellationToken)
     {
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 }

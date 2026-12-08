@@ -20,9 +20,9 @@ public class UsersController : ControllerBase
     }
     
     [HttpGet("me")]
-    public async Task<IActionResult> GetMe()
+    public async Task<IActionResult> GetMe(CancellationToken cancellationToken)
     {
-        var user = await _userService.GetCurrentUserAsync();
+        var user = await _userService.GetCurrentUserAsync(cancellationToken);
 
         if (user == null)
             return NotFound();
@@ -31,26 +31,25 @@ public class UsersController : ControllerBase
     }
     
     [HttpPut("me")]
-    public async Task<IActionResult> UpdateAsync(UpdateUserDTO dto)
+    public async Task<IActionResult> UpdateAsync(UpdateUserDTO dto, CancellationToken cancellationToken)
     {
-        await _userService.UpdateAsync(dto);
+        await _userService.UpdateAsync(dto, cancellationToken);
         
         return NoContent();
     }
     
     [HttpPut("password")]
-    public async Task<IActionResult> ChangePassword(
-        ChangePasswordDTO dto)
+    public async Task<IActionResult> ChangePassword(ChangePasswordDTO dto, CancellationToken cancellationToken)
     {
-        await _userService.ChangePasswordAsync(dto);
+        await _userService.ChangePasswordAsync(dto, cancellationToken);
 
         return NoContent();
     }
 
     [HttpDelete("me")]
-    public async Task<IActionResult> DeleteAsync()
+    public async Task<IActionResult> DeleteAsync(CancellationToken cancellationToken)
     {
-        await _userService.DeleteAsync();
+        await _userService.DeleteAsync(cancellationToken);
         
         return NoContent();
     }

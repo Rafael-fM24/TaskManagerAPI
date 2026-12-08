@@ -17,9 +17,14 @@ public class TaskItemService : ITaskItemService
     
     private Guid UserId => _currentUserService.UserId;
     
-    private async Task<TaskItem> GetTaskItemAsync(Guid id)
+    private async Task<TaskItem> GetTaskItemAsync(
+        Guid id,
+        CancellationToken cancellationToken)
     {
-        var taskItem = await _taskItemRepository.GetByIdAsync(id, UserId);
+        var taskItem = await _taskItemRepository.GetByIdAsync(
+            id,
+            UserId,
+            cancellationToken);
 
         if (taskItem == null)
             throw new NotFoundException("TaskItem not found");
@@ -36,7 +41,10 @@ public class TaskItemService : ITaskItemService
         _currentUserService = currentUserService;
     }
 
-    public async Task<IReadOnlyList<TaskItemDTO>> GetAllTasksAsync(int pageNumber, int pageQuantity)
+    public async Task<IReadOnlyList<TaskItemDTO>> GetAllTasksAsync(
+        int pageNumber, 
+        int pageQuantity,
+        CancellationToken cancellationToken)
     {
         if (pageNumber < 0)
             throw new ValidationException("Page number cannot be negative.");
@@ -44,10 +52,11 @@ public class TaskItemService : ITaskItemService
         if (pageQuantity <= 0 || pageQuantity > 100)
             throw new ValidationException("Page quantity must be between 1 and 100.");
         
-         var taskItems = await _taskItemRepository.GetByUserIdAsync(
-             UserId, 
-             pageNumber, 
-             pageQuantity);
+        var taskItems = await _taskItemRepository.GetByUserIdAsync(
+            UserId, 
+            pageNumber, 
+            pageQuantity,
+            cancellationToken);
 
         return _mapper.Map<IReadOnlyList<TaskItemDTO>>(taskItems);
     }
@@ -55,18 +64,20 @@ public class TaskItemService : ITaskItemService
     public async Task<IReadOnlyList<TaskNoteDTO>> GetNotesAsync(
         Guid taskItemId, 
         int pageNumber, 
-        int pageQuantity)
+        int pageQuantity,
+        CancellationToken cancellationToken)
     {
         var notes = await _taskItemRepository.GetNotesAsync(
             taskItemId,
             UserId,
             pageNumber,
-            pageQuantity);
+            pageQuantity,
+            cancellationToken);
 
         return _mapper.Map<IReadOnlyList<TaskNoteDTO>>(notes);
     }
 
-    public async Task CreateAsync(CreateTaskItemDTO dto)
+    public async Task CreateAsync(CreateTaskItemDTO dto, CancellationToken cancellationToken)
     {
         var taskItem = new TaskItem(
             UserId,
@@ -76,12 +87,15 @@ public class TaskItemService : ITaskItemService
             dto.Priority);
         
         _taskItemRepository.Add(taskItem);
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task UpdateAsync(Guid id, UpdateTaskItemDTO dto)
+    public async Task UpdateAsync(
+        Guid id, 
+        UpdateTaskItemDTO dto, 
+        CancellationToken cancellationToken)
     {
-        var taskItem = await GetTaskItemAsync(id);
+        var taskItem = await GetTaskItemAsync(id, cancellationToken);
         
         taskItem.Update(
             dto.Title,
@@ -89,32 +103,32 @@ public class TaskItemService : ITaskItemService
             dto.DueDate,
             dto.Priority);
         
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
     
-    public async Task InProgressAsync(Guid id)
+    public async Task InProgressAsync(Guid id, CancellationToken cancellationToken)
     {
-        var taskItem = await GetTaskItemAsync(id);
+        var taskItem = await GetTaskItemAsync(id, cancellationToken);
         
         taskItem.InProgress();
         
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task CompletedAsync(Guid id)
+    public async Task CompletedAsync(Guid id, CancellationToken cancellationToken)
     {
-        var taskItem = await GetTaskItemAsync(id);
+        var taskItem = await GetTaskItemAsync(id, cancellationToken);
         
         taskItem.Complete();
         
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
     
-    public async Task DeleteAsync(Guid id)
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
     {
-        var taskItem = await GetTaskItemAsync(id);
+        var taskItem = await GetTaskItemAsync(id, cancellationToken);
         
         _taskItemRepository.Remove(taskItem);
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 }

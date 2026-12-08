@@ -18,9 +18,12 @@ public class TaskNoteService : ITaskNoteService
         _currentUserService = currentUserService;
     }
 
-    public async Task CreateAsync(Guid taskItemId, CreateTaskNoteDTO dto)
+    public async Task CreateAsync(
+        Guid taskItemId, 
+        CreateTaskNoteDTO dto, 
+        CancellationToken cancellationToken)
     {
-        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId);
+        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId, cancellationToken);
 
         if (task == null)
             throw new NotFoundException("Task not found.");
@@ -28,41 +31,46 @@ public class TaskNoteService : ITaskNoteService
         task.AddNote(dto.Note);
         task.InProgress();
 
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 
     public async Task UpdateAsync(
         Guid taskItemId,
         int noteId,
-        UpdateTaskNoteDTO dto)
+        UpdateTaskNoteDTO dto,
+        CancellationToken cancellationToken)
     {
-        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId);
+        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId, cancellationToken);
 
         if (task == null)
             throw new NotFoundException("Task not found.");
 
         task.UpdateNote(noteId, dto.Note);
 
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
     
     public async Task DeleteAsync(
         Guid taskItemId,
-        int noteId)
+        int noteId,
+        CancellationToken cancellationToken)
     {
-        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId);
+        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId, cancellationToken);
 
         if (task == null)
             throw new NotFoundException("Task not found.");
 
         task.RemoveNote(noteId);
 
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task MarkAsDoneAsync(Guid taskItemId, int noteId)
+    public async Task MarkAsDoneAsync(
+        Guid taskItemId, 
+        int noteId,
+        CancellationToken cancellationToken)
     {
-        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId);
+        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId, cancellationToken);
 
         if (task == null)
             throw new NotFoundException("Task not found.");
@@ -74,12 +82,15 @@ public class TaskNoteService : ITaskNoteService
         else
             task.InProgress();
 
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task MarkAsUndoneAsync(Guid taskItemId, int noteId)
+    public async Task MarkAsUndoneAsync(
+        Guid taskItemId, 
+        int noteId,
+        CancellationToken cancellationToken)
     {
-        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId);
+        var task = await _taskItemRepository.GetByIdAsync(taskItemId, UserId, cancellationToken);
 
         if (task == null)
             throw new NotFoundException("Task not found.");
@@ -88,6 +99,6 @@ public class TaskNoteService : ITaskNoteService
         
         task.InProgress();
 
-        await _taskItemRepository.SaveAsync();
+        await _taskItemRepository.SaveAsync(cancellationToken);
     }
 }

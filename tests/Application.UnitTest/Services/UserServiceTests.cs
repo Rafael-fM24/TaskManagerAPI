@@ -15,6 +15,7 @@ public class UserServiceTests
     private readonly Mock<IMapper> _mapperMock = new ();
     private readonly Mock<ICurrentUserService> _currentUserServiceMock = new ();
     private readonly List<User> _users;
+    private readonly CancellationToken _cancellationToken = CancellationToken.None;
 
     public UserServiceTests()
     {
@@ -46,7 +47,7 @@ public class UserServiceTests
         };
         
         _userRepositoryMock
-            .Setup(x => x.GetByEmailAsync(dto.Email))
+            .Setup(x => x.GetByEmailAsync(dto.Email, _cancellationToken))
             .ReturnsAsync((User?)null);
         
         _passwordHasherServiceMock
@@ -56,7 +57,7 @@ public class UserServiceTests
         var service = CreateService();
         
         // Act
-        await service.RegisterAsync(dto);
+        await service.RegisterAsync(dto, _cancellationToken);
         
         // Assert
         _userRepositoryMock.Verify(
@@ -80,7 +81,7 @@ public class UserServiceTests
         };
         
         _userRepositoryMock
-            .Setup(x => x.GetByEmailAsync(dto.Email))
+            .Setup(x => x.GetByEmailAsync(dto.Email, _cancellationToken))
             .ReturnsAsync(_users[0]);
         
         _passwordHasherServiceMock
@@ -90,9 +91,9 @@ public class UserServiceTests
         var service = CreateService();
         
         // Act & Arrange
-        await Assert.ThrowsAsync<Exception>( () => service.RegisterAsync(dto));
+        await Assert.ThrowsAsync<Exception>( () => service.RegisterAsync(dto, _cancellationToken));
 
-        _userRepositoryMock.Verify(x => x.SaveAsync(), Times.Never);
+        _userRepositoryMock.Verify(x => x.SaveAsync(_cancellationToken), Times.Never);
     }
 
     [Fact]
@@ -106,7 +107,7 @@ public class UserServiceTests
         };
         
         _userRepositoryMock
-            .Setup(x => x.GetByEmailAsync(_users[0].Email))
+            .Setup(x => x.GetByEmailAsync(_users[0].Email, _cancellationToken))
             .ReturnsAsync(_users[0]);
 
         _passwordHasherServiceMock
@@ -116,11 +117,11 @@ public class UserServiceTests
         var service = CreateService();
         
         // Act
-        var result = await service.AuthenticateAsync(dto);
+        var result = await service.AuthenticateAsync(dto, _cancellationToken);
 
         // Assert
-        Assert.Equal(_users[0].Email, result.Email);
-        Assert.Equal(_users[0].PasswordHash, result.PasswordHash);
+        Assert.Equal(_users[0].Email, result?.Email);
+        Assert.Equal(_users[0].PasswordHash, result?.PasswordHash);
     }
 
     [Theory]
@@ -130,7 +131,7 @@ public class UserServiceTests
     {
         // Arrange
         _userRepositoryMock
-            .Setup(x => x.GetByEmailAsync(email))
+            .Setup(x => x.GetByEmailAsync(email, _cancellationToken))
             .ReturnsAsync((User?)null);
         
         var service = CreateService();
@@ -141,7 +142,8 @@ public class UserServiceTests
             {
                 Email = email,
                 Password = password
-            });
+            }, 
+            _cancellationToken);
 
         Assert.Null(result);
     }
@@ -155,7 +157,7 @@ public class UserServiceTests
             .Returns(_users[1].Id);
         
         _userRepositoryMock
-            .Setup(x => x.GetByIdAsync(_users[1].Id))
+            .Setup(x => x.GetByIdAsync(_users[1].Id, _cancellationToken))
             .ReturnsAsync(_users[1]);
         
         _mapperMock
@@ -170,7 +172,7 @@ public class UserServiceTests
         var service = CreateService();
         
         // Act
-        var result = await service.GetCurrentUserAsync();
+        var result = await service.GetCurrentUserAsync(_cancellationToken);
         
         // Assert
         Assert.NotNull(result);
@@ -192,19 +194,19 @@ public class UserServiceTests
             .Returns(_users[0].Id);
 
         _userRepositoryMock
-            .Setup(x => x.GetByIdAsync(_users[0].Id))
+            .Setup(x => x.GetByIdAsync(_users[0].Id, _cancellationToken))
             .ReturnsAsync(_users[0]);
 
         var service = CreateService();
 
         // Act
-        await service.UpdateAsync(dto);
+        await service.UpdateAsync(dto, _cancellationToken);
 
         // Assert
         Assert.Equal(dto.Email, _users[0].Email);
         Assert.Equal(dto.Username, _users[0].Username);
         
-        _userRepositoryMock.Verify(x => x.SaveAsync(), Times.Once);
+        _userRepositoryMock.Verify(x => x.SaveAsync(_cancellationToken), Times.Once);
     }
 
     [Fact]
@@ -224,7 +226,7 @@ public class UserServiceTests
             .Returns(_users[0].Id);
 
         _userRepositoryMock
-            .Setup(x => x.GetByIdAsync(_users[0].Id))
+            .Setup(x => x.GetByIdAsync(_users[0].Id, _cancellationToken))
             .ReturnsAsync(_users[0]);
 
         _passwordHasherServiceMock
@@ -240,7 +242,7 @@ public class UserServiceTests
         var service = CreateService();
 
         // Act
-        await service.ChangePasswordAsync(dto);
+        await service.ChangePasswordAsync(dto, _cancellationToken);
 
         // Assert
         _passwordHasherServiceMock.Verify(
@@ -254,7 +256,7 @@ public class UserServiceTests
             Times.Once);
 
         _userRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Once);
     }
 
@@ -267,13 +269,13 @@ public class UserServiceTests
             .Returns(_users[0].Id);
 
         _userRepositoryMock
-            .Setup(x => x.GetByIdAsync(_users[0].Id))
+            .Setup(x => x.GetByIdAsync(_users[0].Id, _cancellationToken))
             .ReturnsAsync(_users[0]);
 
         var service = CreateService();
 
         // Act
-        await service.DeleteAsync();
+        await service.DeleteAsync(_cancellationToken);
 
         // Assert
         _userRepositoryMock.Verify(
@@ -281,7 +283,7 @@ public class UserServiceTests
             Times.Once);
         
         _userRepositoryMock.Verify(
-            x => x.SaveAsync(), 
+            x => x.SaveAsync(_cancellationToken), 
             Times.Once);
     }
 }

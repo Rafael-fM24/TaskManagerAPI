@@ -20,18 +20,18 @@ public class AuthController : ControllerBase
     }
     
     [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterUserDTO dto)
+    public async Task<IActionResult> Register(RegisterUserDTO dto, CancellationToken cancellationToken)
     {
-        await _userService.RegisterAsync(dto);
+        await _userService.RegisterAsync(dto, cancellationToken);
 
         return Created();
     }
 
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginUserDTO dto)
+    public async Task<IActionResult> Login(LoginUserDTO dto, CancellationToken cancellationToken)
     {
-        var user = await _userService.AuthenticateAsync(dto);
+        var user = await _userService.AuthenticateAsync(dto, cancellationToken);
 
         if (user is null)
             return Unauthorized(new

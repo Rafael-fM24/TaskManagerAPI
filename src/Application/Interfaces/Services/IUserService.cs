@@ -5,15 +5,15 @@ namespace Application.Interfaces.Services;
 
 public interface IUserService
 {
-    Task RegisterAsync(RegisterUserDTO dto);
+    Task RegisterAsync(RegisterUserDTO dto, CancellationToken cancellationToken);
 
-    Task<User?> AuthenticateAsync(LoginUserDTO dto);
+    Task<User?> AuthenticateAsync(LoginUserDTO dto, CancellationToken cancellationToken);
     
-    Task<UserDTO?> GetCurrentUserAsync();
+    Task<UserDTO?> GetCurrentUserAsync(CancellationToken cancellationToken);
     
-    Task UpdateAsync(UpdateUserDTO dto);
+    Task UpdateAsync(UpdateUserDTO dto, CancellationToken cancellationToken);
 
-    Task DeleteAsync();
+    Task DeleteAsync(CancellationToken cancellationToken);
 
-    Task ChangePasswordAsync(ChangePasswordDTO dto);
+    Task ChangePasswordAsync(ChangePasswordDTO dto, CancellationToken cancellationToken);
 }

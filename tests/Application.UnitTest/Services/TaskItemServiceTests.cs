@@ -18,6 +18,7 @@ public class TaskItemServiceTests
     private readonly Mock<ICurrentUserService> _currentUserServiceMock = new();
     private readonly Guid _userId = Guid.NewGuid();
     private readonly List<TaskItem> _taskItems;
+    private readonly CancellationToken _cancellationToken = CancellationToken.None;
     
     public TaskItemServiceTests()
     {
@@ -62,7 +63,7 @@ public class TaskItemServiceTests
         };
 
         _taskItemRepositoryMock
-            .Setup(x => x.GetByUserIdAsync(_userId, 0, 5))
+            .Setup(x => x.GetByUserIdAsync(_userId, 0, 5, _cancellationToken))
             .ReturnsAsync(_taskItems);
 
         _mapperMock
@@ -72,18 +73,18 @@ public class TaskItemServiceTests
         var service = CreateService();
         
         // Act
-        var result = await service.GetAllTasksAsync(0, 5);
+        var result = await service.GetAllTasksAsync(0, 5, _cancellationToken);
 
         // Assert
         _taskItemRepositoryMock.Verify(
-            x => x.GetByUserIdAsync(_userId, 0, 5),
+            x => x.GetByUserIdAsync(_userId, 0, 5, _cancellationToken),
             Times.Once);
         
         Assert.NotNull(result);
         Assert.Equal(taskItemsDTO, result);
         
         _taskItemRepositoryMock.Verify(
-            x => x.GetByUserIdAsync(_userId, 0, 5), 
+            x => x.GetByUserIdAsync(_userId, 0, 5, _cancellationToken), 
             Times.Once);
         
         _mapperMock.Verify(
@@ -94,6 +95,7 @@ public class TaskItemServiceTests
     [Fact]
     public async Task GetNotesAsync_ShouldReturnNotes()
     {
+        // Assert
         _taskItems[1].AddNote("Note1");
         _taskItems[1].AddNote("Note2");
         
@@ -110,7 +112,8 @@ public class TaskItemServiceTests
                 _taskItems[1].Id, 
                 _userId, 
                 0, 
-                5))
+                5,
+                _cancellationToken))
             .ReturnsAsync(notes);
         
         _mapperMock
@@ -119,8 +122,14 @@ public class TaskItemServiceTests
         
         var service = CreateService();
         
-        var result = await service.GetNotesAsync(_taskItems[1].Id,  0, 5);
+        // Act
+        var result = await service.GetNotesAsync(
+            _taskItems[1].Id,  
+            0, 
+            5, 
+            _cancellationToken);
         
+        // Assert
         Assert.NotNull(result);
         Assert.Equal(notesDTO, result);
         
@@ -129,7 +138,8 @@ public class TaskItemServiceTests
                 _taskItems[1].Id,
                 _userId,
                 0,
-                5),
+                5,
+                _cancellationToken),
             Times.Once);
 
         _mapperMock.Verify(
@@ -140,6 +150,7 @@ public class TaskItemServiceTests
     [Fact]
     public async Task CreateAsync_ShouldCreateTask()
     {
+        // Arrange
         var dto = new CreateTaskItemDTO()
         {
             Title = "New Title",
@@ -151,7 +162,7 @@ public class TaskItemServiceTests
         var service = CreateService();
         
         // Act
-        await service.CreateAsync(dto);
+        await service.CreateAsync(dto, _cancellationToken);
         
         // Assert
         _taskItemRepositoryMock.Verify(
@@ -165,7 +176,7 @@ public class TaskItemServiceTests
             Times.Once);
         
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Once);
     }
     
@@ -182,17 +193,23 @@ public class TaskItemServiceTests
         };
         
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(_taskItems[0].Id, _userId))
+            .Setup(x => x.GetByIdAsync(
+                _taskItems[0].Id, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync(_taskItems[0]);
 
         var service = CreateService();
 
         // Act
-        await service.UpdateAsync(_taskItems[0].Id, dto);
+        await service.UpdateAsync(
+            _taskItems[0].Id, 
+            dto,
+            _cancellationToken);
        
         // Assert
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Once);
        
         Assert.Equal(dto.Title, _taskItems[0].Title);
@@ -208,7 +225,10 @@ public class TaskItemServiceTests
         var taskItemId = Guid.NewGuid();
 
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(taskItemId, _userId))
+            .Setup(x => x.GetByIdAsync(
+                taskItemId, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync((TaskItem?)null);
 
         var service = CreateService();
@@ -220,11 +240,12 @@ public class TaskItemServiceTests
                 Title = "Title",
                 Description = "Description",
                 DueDate = null,
-                Priority = PriorityLevel.Low
-            }));
+                Priority = PriorityLevel.Low,
+            },
+            _cancellationToken));
         
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
     
@@ -245,17 +266,23 @@ public class TaskItemServiceTests
         };
         
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(_taskItems[1].Id, _userId))
+            .Setup(x => x.GetByIdAsync(
+                _taskItems[1].Id, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync(_taskItems[1]);
 
         var service = CreateService();
         
         // Act 
-        await service.UpdateAsync(_taskItems[1].Id, dto);
+        await service.UpdateAsync(
+            _taskItems[1].Id, 
+            dto,
+            _cancellationToken);
         
         // Assert
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Once);
         
         Assert.Equal(dto.Priority, _taskItems[1].Priority);
@@ -266,17 +293,22 @@ public class TaskItemServiceTests
     {
         // Arrange
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(_taskItems[0].Id, _userId))
+            .Setup(x => x.GetByIdAsync(
+                _taskItems[0].Id, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync(_taskItems[0]);
         
         var service = CreateService();
 
         // Act
-        await service.InProgressAsync(_taskItems[0].Id);
+        await service.InProgressAsync(
+            _taskItems[0].Id,
+            _cancellationToken);
         
         // Assert
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(), 
+            x => x.SaveAsync(_cancellationToken), 
             Times.Once);
         
         Assert.Equal(Status.InProgress, _taskItems[0].Status);
@@ -288,16 +320,19 @@ public class TaskItemServiceTests
         var taskItemId = Guid.NewGuid();
         
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(taskItemId, _userId))
+            .Setup(x => x.GetByIdAsync(
+                taskItemId, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync((TaskItem?)null);
         
         var service = CreateService();
         
         await Assert.ThrowsAsync<NotFoundException>(
-            () => service.InProgressAsync(taskItemId));
+            () => service.InProgressAsync(taskItemId, _cancellationToken));
         
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(), 
+            x => x.SaveAsync(_cancellationToken), 
             Times.Never);
     }
 
@@ -310,19 +345,22 @@ public class TaskItemServiceTests
         Assert.Equal(Status.InProgress, _taskItems[1].Status);
 
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(_taskItems[1].Id, _userId))
+            .Setup(x => x.GetByIdAsync(
+                _taskItems[1].Id, 
+                _userId, 
+                _cancellationToken))
             .ReturnsAsync(_taskItems[1]);
 
         var service = CreateService();
 
         // Act
-        await service.CompletedAsync(_taskItems[1].Id);
+        await service.CompletedAsync(_taskItems[1].Id, _cancellationToken);
 
         // Assert
         Assert.Equal(Status.Completed, _taskItems[1].Status);
 
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Once);
     }
     
@@ -333,17 +371,20 @@ public class TaskItemServiceTests
         var taskItemId = Guid.NewGuid();
         
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(taskItemId, _userId))
+            .Setup(x => x.GetByIdAsync(
+                taskItemId, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync((TaskItem?)null);
 
         var service = CreateService();
 
         // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(
-            () => service.CompletedAsync(taskItemId));
+            () => service.CompletedAsync(taskItemId, _cancellationToken));
 
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
     
@@ -352,13 +393,16 @@ public class TaskItemServiceTests
     {
         // Arrange
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(_taskItems[1].Id, _userId))
+            .Setup(x => x.GetByIdAsync(
+                _taskItems[1].Id, 
+                _userId, 
+                _cancellationToken))
             .ReturnsAsync(_taskItems[1]);
 
         var service = CreateService();
         
         // Act
-        await service.DeleteAsync(_taskItems[1].Id);
+        await service.DeleteAsync(_taskItems[1].Id, _cancellationToken);
 
         // Assert
         _taskItemRepositoryMock.Verify(
@@ -366,7 +410,7 @@ public class TaskItemServiceTests
             Times.Once);
 
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Once);
     }
 
@@ -377,21 +421,24 @@ public class TaskItemServiceTests
         var taskItemId = Guid.NewGuid();
         
         _taskItemRepositoryMock
-            .Setup(x => x.GetByIdAsync(taskItemId, _userId))
+            .Setup(x => x.GetByIdAsync(
+                taskItemId, 
+                _userId,
+                _cancellationToken))
             .ReturnsAsync((TaskItem?)null);
 
         var service = CreateService();
         
         // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(
-            () => service.DeleteAsync(taskItemId));
+            () => service.DeleteAsync(taskItemId, _cancellationToken));
 
         _taskItemRepositoryMock.Verify(
             x => x.Remove(It.IsAny<TaskItem>()),
             Times.Never);
         
         _taskItemRepositoryMock.Verify(
-            x => x.SaveAsync(),
+            x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
 }

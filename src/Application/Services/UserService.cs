@@ -23,9 +23,9 @@ public class UserService : IUserService
         _currentUserService = currentUserService;
     }
     
-    public async Task RegisterAsync(RegisterUserDTO dto)
+    public async Task RegisterAsync(RegisterUserDTO dto, CancellationToken cancellationToken)
     {
-        var userExists = await _userRepository.GetByEmailAsync(dto.Email);
+        var userExists = await _userRepository.GetByEmailAsync(dto.Email, cancellationToken);
 
         if (userExists != null)
             throw new ConflictException("User already exists");
@@ -40,12 +40,12 @@ public class UserService : IUserService
         
         _userRepository.Add(user);
         
-        await _userRepository.SaveAsync();
+        await _userRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task<User?> AuthenticateAsync(LoginUserDTO dto)
+    public async Task<User?> AuthenticateAsync(LoginUserDTO dto, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByEmailAsync(dto.Email);
+        var user = await _userRepository.GetByEmailAsync(dto.Email, cancellationToken);
 
         if (user == null)
             return null;
@@ -61,11 +61,11 @@ public class UserService : IUserService
         return user;
     }
 
-    public async Task<UserDTO?> GetCurrentUserAsync()
+    public async Task<UserDTO?> GetCurrentUserAsync(CancellationToken cancellationToken)
     {
         var userId = _currentUserService.UserId;
 
-        var user = await _userRepository.GetByIdAsync(userId);
+        var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
 
         if(user == null)
             throw new NotFoundException("User not found");
@@ -73,37 +73,37 @@ public class UserService : IUserService
         return _mapper.Map<UserDTO>(user);
     }
 
-    public async Task UpdateAsync(UpdateUserDTO dto)
+    public async Task UpdateAsync(UpdateUserDTO dto, CancellationToken cancellationToken)
     {
         var userid = _currentUserService.UserId;
-        var user = await _userRepository.GetByIdAsync(userid);
+        var user = await _userRepository.GetByIdAsync(userid, cancellationToken);
 
         if(user == null)
             throw new NotFoundException("User not found");
         
         user.Update(dto.Username, dto.Email);
         
-        await _userRepository.SaveAsync();
+        await _userRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync()
+    public async Task DeleteAsync(CancellationToken cancellationToken)
     {
         var userId = _currentUserService.UserId;
 
-        var user = await _userRepository.GetByIdAsync(userId);
+        var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
         
         if(user == null)
             throw new NotFoundException("User not found");
         
         _userRepository.RemoveUser(user);
-        await _userRepository.SaveAsync();
+        await _userRepository.SaveAsync(cancellationToken);
     }
 
-    public async Task ChangePasswordAsync(ChangePasswordDTO dto)
+    public async Task ChangePasswordAsync(ChangePasswordDTO dto, CancellationToken cancellationToken)
     {
         var userId = _currentUserService.UserId;
 
-        var user = await _userRepository.GetByIdAsync(userId);
+        var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
 
         if (user == null)
             throw new NotFoundException("User not found");
@@ -115,6 +115,6 @@ public class UserService : IUserService
 
         user.ChangePassword(newHash);
 
-        await _userRepository.SaveAsync();
+        await _userRepository.SaveAsync(cancellationToken);
     }
 }
