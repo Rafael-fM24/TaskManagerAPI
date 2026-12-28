@@ -44,7 +44,7 @@ public class TaskNote
         if (string.IsNullOrWhiteSpace(note))
             throw new DomainException("The note cannot be empty.");
         
-        if (note.Length > 500)
-            throw new DomainException("The note cannot exceed 500 characters.");
+        if (note.Length > 1000)
+            throw new DomainException("The note cannot exceed 1000 characters.");
     }
 }

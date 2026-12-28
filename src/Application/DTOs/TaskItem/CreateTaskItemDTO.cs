@@ -10,7 +10,7 @@ public class CreateTaskItemDTO
     public string Title { get; init; } = string.Empty;
 
     [Required] 
-    [MaxLength(100)]
+    [MaxLength(500)]
     public string Description { get; init; } = string.Empty;
     
     public DateTime? DueDate { get; init; }
