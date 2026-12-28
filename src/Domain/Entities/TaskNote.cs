@@ -1,5 +1,7 @@
 using Domain.Exceptions;
 
+namespace Domain.Entities;
+
 public class TaskNote
 {
     public int Id { get; private set; }
