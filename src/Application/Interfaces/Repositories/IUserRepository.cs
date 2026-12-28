@@ -8,6 +8,11 @@ public interface IUserRepository
 
     Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
     
+    Task<bool> EmailExistsAsync(
+        string email,
+        Guid? excludedUserId = null,
+        CancellationToken cancellationToken = default);
+    
     void Add(User user);
     
     void RemoveUser(User user);

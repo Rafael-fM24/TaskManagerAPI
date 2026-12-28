@@ -24,6 +24,19 @@ public class UserRepository : IUserRepository
     {
         return await _context.Users.FindAsync(id, cancellationToken);
     }
+    
+    public async Task<bool> EmailExistsAsync(
+        string email,
+        Guid? excludedUserId = null,
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Users
+            .AnyAsync(
+                user => user.Email == email &&
+                        (excludedUserId == null ||
+                         user.Id != excludedUserId),
+                cancellationToken);
+    }
 
     public void Add(User user)
     {

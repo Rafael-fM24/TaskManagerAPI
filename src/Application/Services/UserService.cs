@@ -75,14 +75,20 @@ public class UserService : IUserService
 
     public async Task UpdateAsync(UpdateUserDTO dto, CancellationToken cancellationToken)
     {
-        var userid = _currentUserService.UserId;
-        var user = await _userRepository.GetByIdAsync(userid, cancellationToken);
+        var userId = _currentUserService.UserId;
 
-        if(user == null)
+        var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
+
+        if (user == null)
             throw new NotFoundException("User not found");
-        
+
+        var existingUser = await _userRepository.GetByEmailAsync(dto.Email, cancellationToken);
+
+        if (existingUser != null && existingUser.Id != userId)
+            throw new ConflictException("Email already exists");
+
         user.Update(dto.Username, dto.Email);
-        
+
         await _userRepository.SaveAsync(cancellationToken);
     }
 
@@ -109,7 +115,8 @@ public class UserService : IUserService
             throw new NotFoundException("User not found");
 
         if (!_passwordHasher.Verify(dto.CurrentPassword, user.PasswordHash))
-            throw new Exception("Incorrect current password");
+            throw new InvalidCredentialsException(
+                "Incorrect current password");
 
         var newHash = _passwordHasher.Hash(dto.NewPassword);
 
