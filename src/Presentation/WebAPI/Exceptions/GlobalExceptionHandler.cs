@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Application.Exceptions;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
@@ -33,6 +34,11 @@ public class GlobalExceptionHandler : IExceptionHandler
             DomainException ex => (
                 StatusCodes.Status400BadRequest,
                 "Business rule violation",
+                ex.Message),
+            
+            ValidationException ex => (
+                StatusCodes.Status400BadRequest,
+                "Validation error",
                 ex.Message),
             
             ConflictException ex => (
