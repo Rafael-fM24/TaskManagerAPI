@@ -67,6 +67,12 @@ public class TaskItemService : ITaskItemService
         int pageQuantity,
         CancellationToken cancellationToken)
     {
+        if (pageNumber < 0)
+            throw new ValidationException("Page number cannot be negative.");
+
+        if (pageQuantity <= 0 || pageQuantity > 100)
+            throw new ValidationException("Page quantity must be between 1 and 100.");
+        
         var notes = await _taskItemRepository.GetNotesAsync(
             taskItemId,
             UserId,
