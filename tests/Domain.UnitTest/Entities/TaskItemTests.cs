@@ -13,6 +13,7 @@ public class TaskItemTests
             new DateTime(2026, 9, 10),
             PriorityLevel.Low);
     
+    #region Constructor
     [Fact]
     public void Constructor_ShouldInitializeTaskProperties()
     {
@@ -58,6 +59,62 @@ public class TaskItemTests
         Assert.Throws<DomainException>(action);
     }
     
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Constructor_ShouldThrowDomainException_WhenTitleIsInvalid(string title)
+    {
+        // Act
+        var action = () => new TaskItem(
+            Guid.NewGuid(),
+            title,
+            "Description",
+            null,
+            PriorityLevel.Low);
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    
+    [Fact]
+    public void Constructor_ShouldThrowDomainException_WhenTitleExceeds100Characters()
+    {
+        // Arrange
+        var title = new string('A', 101);
+
+        // Act
+        var action = () => new TaskItem(
+            Guid.NewGuid(),
+            title,
+            "Description",
+            null,
+            PriorityLevel.Low);
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    
+    [Fact]
+    public void Constructor_ShouldThrowDomainException_WhenDescriptionExceeds500Characters()
+    {
+        // Arrange
+        var description = new string('A', 501);
+
+        // Act
+        var action = () => new TaskItem(
+            Guid.NewGuid(),
+            "Title",
+            description,
+            null,
+            PriorityLevel.Low);
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    #endregion
+
+    #region Update
     [Fact]
     public void Update_ShouldUpdateTaskProperties()
     {
@@ -110,7 +167,9 @@ public class TaskItemTests
         // Assert
         Assert.Throws<DomainException>(action);
     }
+    #endregion
 
+    #region AddNote
     [Fact]
     public void AddNote_ShouldSetNoteProperties()
     {
@@ -124,7 +183,48 @@ public class TaskItemTests
         Assert.NotNull(taskNote);
         Assert.Equal(noteText, taskNote.Note);
     }
+    
+    [Fact]
+    public void AddNote_ShouldCreateNote_WhenTextHas1000Characters()
+    {
+        // Arrange
+        var noteText = new string('A', 1000);
 
+        // Act
+        var note = _taskItem.AddNote(noteText);
+
+        // Assert
+        Assert.Equal(noteText, note.Note);
+    }
+    
+    [Fact]
+    public void AddNote_ShouldThrowDomainException_WhenTextExceeds1000Characters()
+    {
+        // Arrange
+        var noteText = new string('A', 1001);
+
+        // Act
+        var action = () => _taskItem.AddNote(noteText);
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void AddNote_ShouldThrowDomainException_WhenTextIsInvalid(string noteText)
+    {
+        // Act
+        var action = () => _taskItem.AddNote(noteText);
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    #endregion
+
+    #region UpdateNote
     [Fact]
     public void UpdateNote_ShouldUpdateNoteText()
     {
@@ -155,6 +255,7 @@ public class TaskItemTests
         // Assert
         Assert.Throws<NotFoundException>(action);
     }
+    #endregion
 
     [Fact]
     public void RemoveNote_ShouldRemoveNote()

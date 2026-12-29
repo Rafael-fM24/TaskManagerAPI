@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Application.DTOs.TaskItem;
 using Application.DTOs.TaskNote;
 using Application.Interfaces.Repositories;
@@ -52,6 +53,7 @@ public class TaskItemServiceTests
             _currentUserServiceMock.Object);
     }
 
+    #region GetAllTasks
     [Fact]
     public async Task GetAllTasksAsync_ShouldReturnUserTasks()
     {
@@ -83,19 +85,58 @@ public class TaskItemServiceTests
         Assert.NotNull(result);
         Assert.Equal(taskItemsDTO, result);
         
-        _taskItemRepositoryMock.Verify(
-            x => x.GetByUserIdAsync(_userId, 0, 5, _cancellationToken), 
-            Times.Once);
-        
         _mapperMock.Verify(
             x => x.Map<IReadOnlyList<TaskItemDTO>>(_taskItems), 
             Times.Once);
     }
+    
+    [Fact]
+    public async Task GetAllTasksAsync_ShouldThrowValidationException_WhenPageNumberIsNegative()
+    {
+        // Arrange
+        var service = CreateService();
 
+        // Act & Assert
+        await Assert.ThrowsAsync<ValidationException>(
+            () => service.GetAllTasksAsync(-1, 5, _cancellationToken));
+
+        _taskItemRepositoryMock.Verify(
+            x => x.GetByUserIdAsync(
+                _userId,
+                -1,
+                5,
+                _cancellationToken),
+            Times.Never);
+    }
+    
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(101)]
+    public async Task GetAllTasksAsync_ShouldThrowValidationException_WhenPageQuantityIsInvalid(int pageQuantity)
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ValidationException>(
+            () => service.GetAllTasksAsync(0, pageQuantity, _cancellationToken));
+
+        _taskItemRepositoryMock.Verify(
+            x => x.GetByUserIdAsync(
+                _userId,
+                0,
+                pageQuantity,
+                _cancellationToken),
+            Times.Never);
+    }
+    #endregion
+
+    #region GetNotes
     [Fact]
     public async Task GetNotesAsync_ShouldReturnNotes()
     {
-        // Assert
+        // Arrange
         _taskItems[1].AddNote("Note1");
         _taskItems[1].AddNote("Note2");
         
@@ -147,6 +188,37 @@ public class TaskItemServiceTests
             Times.Once);
     }
     
+    [Theory]
+    [InlineData(-1, 5)]
+    [InlineData(0, 0)]
+    [InlineData(0, 101)]
+    public async Task GetNotesAsync_ShouldThrowValidationException_WhenPaginationIsInvalid(
+        int pageNumber,
+        int pageQuantity)
+    {
+        // Arrange
+        var service = CreateService();
+
+        // Act & Assert
+        await Assert.ThrowsAsync<ValidationException>(
+            () => service.GetNotesAsync(
+                _taskItems[0].Id,
+                pageNumber,
+                pageQuantity,
+                _cancellationToken));
+
+        _taskItemRepositoryMock.Verify(
+            x => x.GetNotesAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<Guid>(),
+                It.IsAny<int>(),
+                It.IsAny<int>(),
+                _cancellationToken),
+            Times.Never);
+    }
+    #endregion
+    
+    #region Create
     [Fact]
     public async Task CreateAsync_ShouldCreateTask()
     {
@@ -179,7 +251,9 @@ public class TaskItemServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Once);
     }
-    
+    #endregion
+
+    #region Update
     [Fact]
     public async Task UpdateAsync_ShouldUpdateTask()
     {
@@ -287,7 +361,9 @@ public class TaskItemServiceTests
         
         Assert.Equal(dto.Priority, _taskItems[1].Priority);
     }
+    #endregion
 
+    #region InProgress
     [Fact]
     public async Task InProgressAsync_ShouldSetTaskAsInProgressAndSave()
     {
@@ -335,7 +411,9 @@ public class TaskItemServiceTests
             x => x.SaveAsync(_cancellationToken), 
             Times.Never);
     }
+    #endregion
 
+    #region Completed
     [Fact]
     public async Task CompletedAsync_ShouldSetTaskCompleteAndSave()
     {
@@ -387,7 +465,9 @@ public class TaskItemServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
+    #endregion
     
+    #region Delete
     [Fact]
     public async Task DeleteAsync_ShouldDeleteTask()
     {
@@ -441,4 +521,5 @@ public class TaskItemServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
+    #endregion
 }

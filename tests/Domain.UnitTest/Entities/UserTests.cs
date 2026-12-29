@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Exceptions;
 
 namespace Domain.UnitTest.Entities;
 
@@ -9,6 +10,7 @@ public class UserTests
         "UserEmail@gmail.com", 
         "Password593");
     
+    #region Constructor
     [Fact]
     public void Constructor_ShouldInitializeProperties()
     {
@@ -41,7 +43,41 @@ public class UserTests
         // Assert
         Assert.NotEqual(Guid.Empty, user.Id);
     }
+    
+    [Fact]
+    public void Constructor_ShouldThrowDomainException_WhenUsernameExceeds50Characters()
+    {
+        // Arrange
+        var username = new string('A', 51);
 
+        // Act
+        var action = () => new User(
+            username,
+            "user@gmail.com",
+            "PasswordHash");
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    
+    [Fact]
+    public void Constructor_ShouldThrowDomainException_WhenEmailExceeds254Characters()
+    {
+        // Arrange
+        var email = new string('a', 255);
+
+        // Act
+        var action = () => new User(
+            "Username",
+            email,
+            "PasswordHash");
+
+        // Assert
+        Assert.Throws<DomainException>(action);
+    }
+    #endregion
+
+    #region Update
     [Fact]
     public void Update_ShouldUpdateUsernameAndEmail()
     {
@@ -95,15 +131,17 @@ public class UserTests
     [InlineData("", "NewUserEmail@gmail.com")]
     [InlineData(" ", "NewUserEmail@gmail.com")]
     [InlineData("\t", "NewUserEmail@gmail.com")]
-    public void Update_ShouldThrowArgumentException_WhenNullWhiteSpace(string username, string email)
+    public void Update_ShouldThrowDomainException_WhenNullWhiteSpace(string username, string email)
     {
         // Act
         var action = () => _user.Update(username, email);
         
         // Assert
-        Assert.Throws<ArgumentException>(action);
+        Assert.Throws<DomainException>(action);
     }
-
+    #endregion
+    
+    #region ChangePassword
     [Fact]
     public void ChangePassword_ShouldChangePassword()
     {
@@ -122,12 +160,13 @@ public class UserTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData("\t")]
-    public void ChangePassword_ShouldThrowArgumentException_WhenPasswordHashIsNullOrWhiteSpace(string password)
+    public void ChangePassword_ShouldThrowDomainException_WhenPasswordHashIsNullOrWhiteSpace(string password)
     {
         // Act
         var action = () => _user.ChangePassword(password);
         
         // Assert
-        Assert.Throws<ArgumentException>(action);
+        Assert.Throws<DomainException>(action);
     }
+    #endregion
 }

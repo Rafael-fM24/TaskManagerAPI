@@ -36,6 +36,7 @@ public class TaskNoteServiceTests
         return new TaskNoteService(_taskItemRepositoryMock.Object, _currentUserServiceMock.Object);
     }
     
+    #region Create
     [Fact]
     public async Task CreateAsync_CreateAsync_ShouldCreateNote()
     {
@@ -100,7 +101,9 @@ public class TaskNoteServiceTests
             x => x.SaveAsync(_cancellationToken), 
             Times.Never);
     }
-
+    #endregion
+    
+    #region Update
     [Fact]
     public async Task UpdateAsync_ShouldUpdateNote()
     {
@@ -201,7 +204,9 @@ public class TaskNoteServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
+    #endregion
     
+    #region Delete
     [Fact]
     public async Task DeleteAsync_ShouldDeleteNote()
     {
@@ -257,7 +262,9 @@ public class TaskNoteServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
-
+    #endregion
+    
+    #region MarkAsDone
     [Fact]
     public async Task MarkAsDoneAsync_ShouldCompleteTask_WhenAllNotesAreDone()
     {
@@ -332,7 +339,9 @@ public class TaskNoteServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Once);
     }
-
+    #endregion
+    
+    #region MarkAsUndone
     [Fact]
     public async Task MarkAsUndoneAsync_ShouldMarkNoteAsUndone_AndSetTaskInProgress()
     {
@@ -394,4 +403,5 @@ public class TaskNoteServiceTests
             x => x.SaveAsync(_cancellationToken),
             Times.Never);
     }
+    #endregion
 }
