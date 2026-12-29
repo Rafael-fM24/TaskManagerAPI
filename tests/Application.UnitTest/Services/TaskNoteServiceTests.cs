@@ -38,7 +38,7 @@ public class TaskNoteServiceTests
     
     #region Create
     [Fact]
-    public async Task CreateAsync_CreateAsync_ShouldCreateNote()
+    public async Task CreateAsync_ShouldCreateNote()
     {
         // Arrange
         var dto = new CreateTaskNoteDTO()
@@ -392,7 +392,7 @@ public class TaskNoteServiceTests
         
         var service = CreateService();
         
-        // Act & Arrange
+        // Act & Assert
         await Assert.ThrowsAsync<NotFoundException>(
             () => service.MarkAsUndoneAsync(
                 taskItemId, 

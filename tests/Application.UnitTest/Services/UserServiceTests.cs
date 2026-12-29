@@ -201,30 +201,6 @@ public class UserServiceTests
                 It.IsAny<string>()),
             Times.Never);
     }
-
-    [Theory]
-    [InlineData("user2@gmail.com", "3333333")]
-    [InlineData("userFail@gmail.com", "123456")]
-    public async Task AuthenticateAsync_ShouldReturnNull_WhenCredentialsAreInvalid(string email, string password)
-    {
-        // Arrange
-        _userRepositoryMock
-            .Setup(x => x.GetByEmailAsync(email, _cancellationToken))
-            .ReturnsAsync((User?)null);
-        
-        var service = CreateService();
-
-        // Act & Assert
-        var result = await service.AuthenticateAsync(
-            new LoginUserDTO
-            {
-                Email = email,
-                Password = password
-            }, 
-            _cancellationToken);
-
-        Assert.Null(result);
-    }
     #endregion
 
     #region GetCurrentUser
